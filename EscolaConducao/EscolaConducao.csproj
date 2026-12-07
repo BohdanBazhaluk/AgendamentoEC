@@ -1,0 +1,121 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{6B0F3A52-8D1C-4C7E-9A41-2F5D7E0B9C13}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>EscolaConducao</RootNamespace>
+    <AssemblyName>EscolaConducao</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Dados\AgendamentoDados.cs" />
+    <Compile Include="Dados\AlunoDados.cs" />
+    <Compile Include="Dados\AulaDados.cs" />
+    <Compile Include="Dados\CatalogoDados.cs" />
+    <Compile Include="Dados\ExameDados.cs" />
+    <Compile Include="Dados\InscricaoDados.cs" />
+    <Compile Include="Dados\Ligacao.cs" />
+    <Compile Include="Dados\PagamentoDados.cs" />
+    <Compile Include="Formularios\Controlos.cs" />
+    <Compile Include="Formularios\FormAgendamentos.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formularios\FormAgendamentos.Designer.cs">
+      <DependentUpon>FormAgendamentos.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formularios\FormAlunos.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formularios\FormAlunos.Designer.cs">
+      <DependentUpon>FormAlunos.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formularios\FormAulas.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formularios\FormAulas.Designer.cs">
+      <DependentUpon>FormAulas.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formularios\FormPagamentosExames.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formularios\FormPagamentosExames.Designer.cs">
+      <DependentUpon>FormPagamentosExames.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formularios\FormPrincipal.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formularios\FormPrincipal.Designer.cs">
+      <DependentUpon>FormPrincipal.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Modelos\Agendamento.cs" />
+    <Compile Include="Modelos\Inscricao.cs" />
+    <Compile Include="Modelos\Pagamento.cs" />
+    <Compile Include="Modelos\Valores.cs" />
+    <Compile Include="Modelos\Veiculo.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Servicos\AgendamentoServico.cs" />
+    <Compile Include="Servicos\AlunoServico.cs" />
+    <Compile Include="Servicos\AulaServico.cs" />
+    <Compile Include="Servicos\CatalogoServico.cs" />
+    <Compile Include="Servicos\ExameServico.cs" />
+    <Compile Include="Servicos\InscricaoServico.cs" />
+    <Compile Include="Servicos\PagamentoServico.cs" />
+    <Compile Include="Servicos\RegraNegocioException.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Formularios\FormAgendamentos.resx">
+      <DependentUpon>FormAgendamentos.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Formularios\FormAlunos.resx">
+      <DependentUpon>FormAlunos.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Formularios\FormAulas.resx">
+      <DependentUpon>FormAulas.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Formularios\FormPagamentosExames.resx">
+      <DependentUpon>FormPagamentosExames.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Formularios\FormPrincipal.resx">
+      <DependentUpon>FormPrincipal.cs</DependentUpon>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>
