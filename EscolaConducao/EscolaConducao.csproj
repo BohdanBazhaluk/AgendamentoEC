@@ -44,12 +44,15 @@
   <ItemGroup>
     <Compile Include="Dados\AgendamentoDados.cs" />
     <Compile Include="Dados\AlunoDados.cs" />
+    <Compile Include="Dados\AuditoriaDados.cs" />
     <Compile Include="Dados\AulaDados.cs" />
     <Compile Include="Dados\CatalogoDados.cs" />
     <Compile Include="Dados\ExameDados.cs" />
     <Compile Include="Dados\InscricaoDados.cs" />
     <Compile Include="Dados\Ligacao.cs" />
     <Compile Include="Dados\PagamentoDados.cs" />
+    <Compile Include="Dados\UtilizadorDados.cs" />
+    <Compile Include="Formularios\Calendario.cs" />
     <Compile Include="Formularios\Controlos.cs" />
     <Compile Include="Formularios\FormAgendamentos.cs">
       <SubType>Form</SubType>
@@ -63,11 +66,35 @@
     <Compile Include="Formularios\FormAlunos.Designer.cs">
       <DependentUpon>FormAlunos.cs</DependentUpon>
     </Compile>
+    <Compile Include="Formularios\FormAuditoria.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formularios\FormAuditoria.Designer.cs">
+      <DependentUpon>FormAuditoria.cs</DependentUpon>
+    </Compile>
     <Compile Include="Formularios\FormAulas.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Formularios\FormAulas.Designer.cs">
       <DependentUpon>FormAulas.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formularios\FormCliente.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formularios\FormCliente.Designer.cs">
+      <DependentUpon>FormCliente.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formularios\FormInstrutores.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formularios\FormInstrutores.Designer.cs">
+      <DependentUpon>FormInstrutores.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formularios\FormLogin.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formularios\FormLogin.Designer.cs">
+      <DependentUpon>FormLogin.cs</DependentUpon>
     </Compile>
     <Compile Include="Formularios\FormPagamentosExames.cs">
       <SubType>Form</SubType>
@@ -81,21 +108,29 @@
     <Compile Include="Formularios\FormPrincipal.Designer.cs">
       <DependentUpon>FormPrincipal.cs</DependentUpon>
     </Compile>
+    <Compile Include="Formularios\Tema.cs" />
     <Compile Include="Modelos\Agendamento.cs" />
+    <Compile Include="Modelos\Exame.cs" />
     <Compile Include="Modelos\Inscricao.cs" />
     <Compile Include="Modelos\Pagamento.cs" />
+    <Compile Include="Modelos\Utilizador.cs" />
     <Compile Include="Modelos\Valores.cs" />
     <Compile Include="Modelos\Veiculo.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Servicos\AgendamentoServico.cs" />
     <Compile Include="Servicos\AlunoServico.cs" />
+    <Compile Include="Servicos\AuditoriaServico.cs" />
     <Compile Include="Servicos\AulaServico.cs" />
     <Compile Include="Servicos\CatalogoServico.cs" />
     <Compile Include="Servicos\ExameServico.cs" />
     <Compile Include="Servicos\InscricaoServico.cs" />
     <Compile Include="Servicos\PagamentoServico.cs" />
+    <Compile Include="Servicos\PalavraPasse.cs" />
     <Compile Include="Servicos\RegraNegocioException.cs" />
+    <Compile Include="Servicos\Relogio.cs" />
+    <Compile Include="Servicos\Sessao.cs" />
+    <Compile Include="Servicos\UtilizadorServico.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Formularios\FormAgendamentos.resx">
@@ -104,8 +139,20 @@
     <EmbeddedResource Include="Formularios\FormAlunos.resx">
       <DependentUpon>FormAlunos.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Formularios\FormAuditoria.resx">
+      <DependentUpon>FormAuditoria.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Formularios\FormAulas.resx">
       <DependentUpon>FormAulas.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Formularios\FormCliente.resx">
+      <DependentUpon>FormCliente.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Formularios\FormInstrutores.resx">
+      <DependentUpon>FormInstrutores.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Formularios\FormLogin.resx">
+      <DependentUpon>FormLogin.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Formularios\FormPagamentosExames.resx">
       <DependentUpon>FormPagamentosExames.cs</DependentUpon>

@@ -9,6 +9,8 @@ namespace EscolaConducao.Servicos
     {
         public static DataTable Listar()
         {
+            Sessao.ExigirFuncionario();
+
             using (Ligacao bd = new Ligacao())
             {
                 return InscricaoDados.Listar(bd);
@@ -17,6 +19,8 @@ namespace EscolaConducao.Servicos
 
         public static DataTable ListarDoAluno(int idAluno)
         {
+            Sessao.ExigirAluno(idAluno);
+
             using (Ligacao bd = new Ligacao())
             {
                 return InscricaoDados.ListarDoAluno(bd, idAluno);
@@ -25,6 +29,8 @@ namespace EscolaConducao.Servicos
 
         public static DataTable ListarAtivasDaCategoria(int idCategoria)
         {
+            Sessao.ExigirFuncionario();
+
             using (Ligacao bd = new Ligacao())
             {
                 return InscricaoDados.ListarAtivasDaCategoria(bd, idCategoria);
@@ -35,6 +41,7 @@ namespace EscolaConducao.Servicos
         {
             using (Ligacao bd = new Ligacao())
             {
+                Sessao.ExigirInscricao(bd, idInscricao);
                 return InscricaoDados.Categorias(bd, idInscricao);
             }
         }
@@ -43,6 +50,7 @@ namespace EscolaConducao.Servicos
         {
             using (Ligacao bd = new Ligacao())
             {
+                Sessao.ExigirInscricao(bd, idInscricao);
                 return InscricaoDados.Obter(bd, idInscricao);
             }
         }
@@ -50,6 +58,8 @@ namespace EscolaConducao.Servicos
         public static int Inscrever(int idAluno, int idPacote, string numLicenca, DateTime dataLicenca,
             decimal valorPagamento, string metodoPagamento, string estadoPagamento)
         {
+            Sessao.ExigirFuncionario();
+
             numLicenca = (numLicenca ?? "").Trim();
             if (numLicenca == "")
                 throw new RegraNegocioException("Indique o número da licença de aprendizagem.");
@@ -60,9 +70,13 @@ namespace EscolaConducao.Servicos
 
                 if (InscricaoDados.ExisteLicenca(bd, numLicenca))
                     throw new RegraNegocioException("Já existe uma inscrição com esse número de licença.");
+                ValidarAtivaNoPacote(bd, idAluno, idPacote);
 
                 int idInscricao = InscricaoDados.Inserir(bd, idAluno, idPacote, numLicenca, dataLicenca.Date);
-                InscricaoDados.InserirCategoriasDoPacote(bd, idInscricao, idPacote);
+                if (InscricaoDados.InserirCategoriasDoPacote(bd, idInscricao, idPacote) == 0)
+                    throw new RegraNegocioException("O pacote não tem categorias.");
+                AuditoriaServico.Registar(bd, "Inscrever", "Inscricao", idInscricao,
+                    "aluno " + idAluno + ", pacote " + idPacote);
 
                 Inscricao inscricao = InscricaoDados.Obter(bd, idInscricao);
                 PagamentoServico.Registar(bd, inscricao, valorPagamento, metodoPagamento, estadoPagamento);
@@ -74,13 +88,37 @@ namespace EscolaConducao.Servicos
 
         public static void AlterarEstado(int idInscricao, string estado)
         {
+            Sessao.ExigirFuncionario();
+
             if (Array.IndexOf(EstadoInscricao.Todos, estado) < 0)
                 throw new RegraNegocioException("O estado da inscrição não é válido.");
 
             using (Ligacao bd = new Ligacao())
             {
+                bd.IniciarTransacao();
+
+                Inscricao inscricao = InscricaoDados.Obter(bd, idInscricao);
+                if (inscricao == null)
+                    throw new RegraNegocioException("A inscrição não existe.");
+
+                if (estado == EstadoInscricao.Ativa && inscricao.Estado != EstadoInscricao.Ativa)
+                    ValidarAtivaNoPacote(bd, inscricao.IdAluno, inscricao.IdPacote);
+                if (estado != EstadoInscricao.Ativa && AgendamentoDados.ContarAulasPorDar(bd, idInscricao, Relogio.Hoje) > 0)
+                    throw new RegraNegocioException(
+                        "A inscrição tem aulas marcadas. Cancele as aulas ou retire o aluno primeiro.");
+
                 InscricaoDados.AlterarEstado(bd, idInscricao, estado);
+                AuditoriaServico.Registar(bd, "Alterar estado da inscrição", "Inscricao", idInscricao,
+                    inscricao.Estado + " -> " + estado);
+
+                bd.Confirmar();
             }
+        }
+
+        private static void ValidarAtivaNoPacote(Ligacao bd, int idAluno, int idPacote)
+        {
+            if (InscricaoDados.TemAtivaNoPacote(bd, idAluno, idPacote))
+                throw new RegraNegocioException("O aluno já tem uma inscrição ativa neste pacote.");
         }
     }
 }

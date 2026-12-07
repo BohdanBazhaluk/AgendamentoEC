@@ -133,3 +133,53 @@ INSERT INTO Pagamento (id_inscricao, valor, metodo_pagamento) VALUES (1, 50.00, 
 
 -- 28) CK_Categoria_Carta_max_alunos: uma aula prática tem pelo menos um aluno
 INSERT INTO Categoria_Carta (sigla, descricao, max_alunos_pratica) VALUES ('C', 'Pesados de mercadorias', 0);
+
+
+-- ====================== REGRAS ACRESCENTADAS: TÊM DE PASSAR ======================
+
+-- 29) Depois de o exame prático de A1 da Marta ter resultado, pode marcar-se outro igual
+UPDATE Exame SET resultado = 'Reprovado'
+WHERE id_inscricao = 3 AND id_categoria = 2 AND tipo_exame = 'Pratico';
+INSERT INTO Exame (id_inscricao, id_categoria, tipo_exame, data_hora, centro_exame)
+VALUES (3, 2, 'Pratico', '2027-03-15T09:30:00', 'IMT Aveiro');
+
+-- 30) Uma inscrição cancelada não impede outra no mesmo pacote (o Rui tinha desistido da carta A1 em 2025)
+INSERT INTO Inscricao (id_aluno, id_pacote, num_licenca_aprendizagem, data_licenca, estado_inscricao)
+VALUES (2, 2, 'LA-2025-0090', '2025-01-15', 'Cancelada');
+
+-- 31) Pode haver vários funcionários (sem aluno) e a Marta ainda não tinha conta
+INSERT INTO Utilizador (nome_utilizador, perfil, id_aluno, hash_password, salt)
+VALUES ('secretaria', 'Funcionario', NULL, 'sxWJOPGJpjCbIHIdajIBAnqSpvfYGL6t3bNkPS904N4=', 'L9B8zv79fI/au69nk/RpDw==');
+INSERT INTO Utilizador (nome_utilizador, perfil, id_aluno, hash_password, salt)
+VALUES ('marta', 'Cliente', 3, 'sxWJOPGJpjCbIHIdajIBAnqSpvfYGL6t3bNkPS904N4=', 'L9B8zv79fI/au69nk/RpDw==');
+
+
+-- ====================== REGRAS ACRESCENTADAS: TÊM DE FALHAR ======================
+
+-- 32) UX_Exame_pendente: a Marta já tem um exame prático de A1 à espera de resultado
+INSERT INTO Exame (id_inscricao, id_categoria, tipo_exame, data_hora, centro_exame)
+VALUES (3, 2, 'Pratico', '2027-04-20T09:30:00', 'IMT Aveiro');
+
+-- 33) UX_Inscricao_ativa: o Rui já tem uma inscrição ativa no pacote da carta A1
+INSERT INTO Inscricao (id_aluno, id_pacote, num_licenca_aprendizagem, data_licenca)
+VALUES (2, 2, 'LA-2026-0091', '2026-06-01');
+
+-- 34) CK_Utilizador_aluno: uma conta de cliente tem de pertencer a um aluno
+INSERT INTO Utilizador (nome_utilizador, perfil, id_aluno, hash_password, salt)
+VALUES ('cliente.sem.aluno', 'Cliente', NULL, 'sxWJOPGJpjCbIHIdajIBAnqSpvfYGL6t3bNkPS904N4=', 'L9B8zv79fI/au69nk/RpDw==');
+
+-- 35) CK_Utilizador_aluno: uma conta de funcionário não fica ligada a um aluno
+INSERT INTO Utilizador (nome_utilizador, perfil, id_aluno, hash_password, salt)
+VALUES ('funcionario.aluno', 'Funcionario', 3, 'sxWJOPGJpjCbIHIdajIBAnqSpvfYGL6t3bNkPS904N4=', 'L9B8zv79fI/au69nk/RpDw==');
+
+-- 36) UX_Utilizador_aluno: a Joana já tem conta
+INSERT INTO Utilizador (nome_utilizador, perfil, id_aluno, hash_password, salt)
+VALUES ('joana2', 'Cliente', 1, 'sxWJOPGJpjCbIHIdajIBAnqSpvfYGL6t3bNkPS904N4=', 'L9B8zv79fI/au69nk/RpDw==');
+
+-- 37) UQ_Utilizador_nome: o nome de utilizador não se repete
+INSERT INTO Utilizador (nome_utilizador, perfil, id_aluno, hash_password, salt)
+VALUES ('funcionario', 'Funcionario', NULL, 'sxWJOPGJpjCbIHIdajIBAnqSpvfYGL6t3bNkPS904N4=', 'L9B8zv79fI/au69nk/RpDw==');
+
+-- 38) CK_Utilizador_aluno: só existem os perfis Cliente e Funcionario
+INSERT INTO Utilizador (nome_utilizador, perfil, id_aluno, hash_password, salt)
+VALUES ('gerente', 'Gerente', NULL, 'sxWJOPGJpjCbIHIdajIBAnqSpvfYGL6t3bNkPS904N4=', 'L9B8zv79fI/au69nk/RpDw==');

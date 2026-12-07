@@ -82,3 +82,24 @@ INSERT INTO Agendamento_Inscricao (id_agendamento, id_inscricao, id_categoria) V
 
 -- retirar um aluno de um agendamento
 DELETE FROM Agendamento_Inscricao WHERE id_agendamento = 7 AND id_inscricao = 3;
+
+-- contas da aplicação e o aluno a que pertence cada conta de cliente
+SELECT u.nome_utilizador, u.perfil, a.nome AS Aluno
+FROM Utilizador u
+LEFT JOIN Aluno a ON u.id_aluno = a.id_aluno
+ORDER BY u.perfil, u.nome_utilizador;
+
+-- exames que ainda estão à espera de resultado
+SELECT a.nome AS Aluno, c.sigla AS Categoria, e.tipo_exame, e.data_hora, e.taxa_imt_paga
+FROM Exame e
+JOIN Inscricao i ON e.id_inscricao = i.id_inscricao
+JOIN Aluno a ON i.id_aluno = a.id_aluno
+JOIN Categoria_Carta c ON e.id_categoria = c.id_categoria
+WHERE e.resultado = 'Pendente'
+ORDER BY e.data_hora;
+
+-- o que cada utilizador fez na aplicação (a tabela só tem linhas depois de se usar a aplicação)
+SELECT utilizador, operacao, COUNT(*) AS Vezes, MAX(data_hora) AS Ultima_Vez
+FROM Auditoria
+GROUP BY utilizador, operacao
+ORDER BY utilizador, operacao;

@@ -10,6 +10,7 @@ namespace EscolaConducao.Formularios
         public FormAulas()
         {
             InitializeComponent();
+            Tema.Aplicar(this);
         }
 
         private void FormAulas_Load(object sender, EventArgs e)

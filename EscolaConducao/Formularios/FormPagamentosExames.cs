@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Data;
 using System.Windows.Forms;
 using EscolaConducao.Modelos;
 using EscolaConducao.Servicos;
@@ -10,6 +11,8 @@ namespace EscolaConducao.Formularios
         public FormPagamentosExames()
         {
             InitializeComponent();
+            Tema.Aplicar(this);
+            Tema.BotaoDePerigo(btnAnular);
         }
 
         private void FormPagamentosExames_Load(object sender, EventArgs e)
@@ -23,14 +26,31 @@ namespace EscolaConducao.Formularios
             cmbResultado.Items.AddRange(ResultadoExame.Todos);
             cmbResultado.SelectedIndex = 0;
 
+            Controlos.PreencherFiltro(cmbFiltroEstado, EstadoInscricao.Todos);
+            Controlos.PreencherFiltro(cmbFiltroPagamento, EstadoPagamento.Todos);
+            Controlos.PreencherFiltro(cmbFiltroResultado, ResultadoExame.Todos);
             Controlos.PreencherCombo(cmbInscricao, InscricaoServico.Listar(), "id_inscricao", "descricao");
         }
 
-        private void cmbInscricao_SelectedIndexChanged(object sender, EventArgs e)
+        private void FiltrarInscricoes()
+        {
+            Controlos.Filtrar(cmbInscricao.DataSource as DataTable,
+                Controlos.FiltroTexto(txtPesquisa.Text, "aluno", "nif"),
+                Controlos.FiltroIgual("estado_inscricao", cmbFiltroEstado));
+            MostrarInscricao();
+        }
+
+        private void MostrarInscricao()
         {
             int? idInscricao = Controlos.IdEscolhido(cmbInscricao);
             if (idInscricao == null)
+            {
+                cmbCategoria.DataSource = null;
+                dgvPagamentos.DataSource = null;
+                dgvExames.DataSource = null;
+                lblResumo.Text = "Escolha uma inscrição.";
                 return;
+            }
 
             Controlos.PreencherCombo(cmbCategoria, InscricaoServico.Categorias(idInscricao.Value), "id_categoria", "sigla");
             CarregarPagamentos(idInscricao.Value);
@@ -44,14 +64,10 @@ namespace EscolaConducao.Formularios
                 "valor", "Valor (€)",
                 "metodo_pagamento", "Método",
                 "estado_pagamento", "Estado");
+            FiltrarPagamentos();
 
-            Inscricao inscricao = InscricaoServico.Obter(idInscricao);
-            decimal pago = PagamentoServico.TotalPago(idInscricao);
-            lblResumo.Text =
-                "Preço do pacote: " + inscricao.PrecoPacote.ToString("N2") + " €" +
-                "     Pago: " + pago.ToString("N2") + " €" +
-                "     Em falta: " + (inscricao.PrecoPacote - pago).ToString("N2") + " €" +
-                "     Licença válida até " + inscricao.ValidadeLicenca.ToShortDateString();
+            lblResumo.Text = Controlos.ResumoDaInscricao(
+                InscricaoServico.Obter(idInscricao), PagamentoServico.TotalPago(idInscricao));
         }
 
         private void CarregarExames(int idInscricao)
@@ -63,6 +79,44 @@ namespace EscolaConducao.Formularios
                 "centro_exame", "Centro",
                 "taxa_imt_paga", "Taxa IMT paga",
                 "resultado", "Resultado");
+            FiltrarExames();
+        }
+
+        private void FiltrarPagamentos()
+        {
+            Controlos.Filtrar(dgvPagamentos.DataSource as DataTable,
+                Controlos.FiltroIgual("estado_pagamento", cmbFiltroPagamento));
+        }
+
+        private void FiltrarExames()
+        {
+            Controlos.Filtrar(dgvExames.DataSource as DataTable,
+                Controlos.FiltroIgual("resultado", cmbFiltroResultado));
+        }
+
+        private void txtPesquisa_TextChanged(object sender, EventArgs e)
+        {
+            FiltrarInscricoes();
+        }
+
+        private void cmbFiltroEstado_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            FiltrarInscricoes();
+        }
+
+        private void cmbFiltroPagamento_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            FiltrarPagamentos();
+        }
+
+        private void cmbFiltroResultado_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            FiltrarExames();
+        }
+
+        private void cmbInscricao_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            MostrarInscricao();
         }
 
         private void btnRegistarPagamento_Click(object sender, EventArgs e)

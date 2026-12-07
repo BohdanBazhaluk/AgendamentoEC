@@ -20,6 +20,8 @@ namespace EscolaConducao.Testes
             TestesAulas.Correr();
             TestesPagamentos.Correr();
             TestesExames.Correr();
+            TestesPerfis.Correr();
+            TestesAuditoria.Correr();
 
             Console.WriteLine();
             Console.WriteLine((passaram + falharam) + " testes: " + passaram + " passaram, " + falharam + " falharam.");

@@ -12,6 +12,15 @@ VALUES ('Rui Costa', '245678901', 'rui@mail.pt', '913456789', '2004-11-02');
 INSERT INTO Aluno (nome, nif, email, telefone, data_nascimento)
 VALUES ('Marta Pires', '256789012', 'marta@mail.pt', '914567890', '2005-07-21');
 
+-- contas para entrar na aplicação (a palavra-passe não está aqui, só o hash e o salt):
+--   funcionario / Escola#2026    joana / Joana#2026    rui / Rui#2026
+INSERT INTO Utilizador (nome_utilizador, perfil, id_aluno, hash_password, salt)
+VALUES ('funcionario', 'Funcionario', NULL, 'sxWJOPGJpjCbIHIdajIBAnqSpvfYGL6t3bNkPS904N4=', 'L9B8zv79fI/au69nk/RpDw==');
+INSERT INTO Utilizador (nome_utilizador, perfil, id_aluno, hash_password, salt)
+VALUES ('joana', 'Cliente', 1, 'vT+93EgkOV9rLIHZy2VidVeuYgOlR5CeH2VNDjEqX1Q=', 'jlC4SohyMDjurPK54OmC0g==');
+INSERT INTO Utilizador (nome_utilizador, perfil, id_aluno, hash_password, salt)
+VALUES ('rui', 'Cliente', 2, '7iF9zs2JuQgS++7Ax7lPqZLt9r1tnwPkIdEY3k8huxc=', 'epVRMrZh/thmk3BxZDVbsg==');
+
 INSERT INTO Instrutor (nome, nif, email, num_carteira_prof, data_validade_carteira)
 VALUES ('Carlos Gomes', '198765432', 'carlos@escola.pt', 'IMT-1001', '2028-01-31');
 INSERT INTO Instrutor (nome, nif, email, num_carteira_prof, data_validade_carteira)

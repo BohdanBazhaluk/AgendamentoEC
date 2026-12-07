@@ -23,6 +23,8 @@ namespace EscolaConducao.Testes
             Program.Teste("Uma aula só se cancela uma vez", CancelarDuasVezes);
             Program.Teste("Uma marcação recusada não deixa nada gravado", MarcacaoRecusadaNaoGrava);
             Program.Teste("Aula, veículo ou inscrição que não existem são recusados", RegistosQueNaoExistem);
+            Program.Teste("Não se marcam aulas em datas passadas", AulaNoPassado);
+            Program.Teste("Instrutores e veículos ocupados não aparecem como livres", InstrutoresEVeiculosLivres);
 
             Program.Grupo("Alunos nas aulas");
             Program.Teste("O aluno só entra em aulas de uma categoria em que está inscrito", AlunoDeOutraCategoria);
@@ -36,6 +38,7 @@ namespace EscolaConducao.Testes
             Program.Teste("Uma aula cancelada não conta para as aulas do pacote", CanceladaNaoContaParaOPacote);
             Program.Teste("Uma aula cancelada não aceita alunos", AulaCanceladaNaoAceitaAlunos);
             Program.Teste("Uma aula não fica sem alunos", AulaNaoFicaSemAlunos);
+            Program.Teste("Não se junta um aluno a uma aula que já passou", AlunoEmAulaQueJaPassou);
         }
 
         private static int MarcarAulaDeCarro(int idBloco, int idInscricao)
@@ -135,6 +138,40 @@ namespace EscolaConducao.Testes
             Verificar.Recusa("O veículo não existe", () =>
                 AgendamentoServico.MarcarAula(TipoAula.Pratica, CategoriaB, Carlos, IdQueNaoExiste, Bloco9h, Terca, Joana));
             Verificar.Recusa("A inscrição não existe", () => MarcarAulaDeCarro(Bloco9h, IdQueNaoExiste));
+        }
+
+        private static void InstrutoresEVeiculosLivres()
+        {
+            MarcarAulaDeCarro(Bloco9h, Joana);
+
+            Verificar.Igual(0, LivresNoBloco(Bloco9h, "Carlos Gomes"));
+            Verificar.Igual(1, LivresNoBloco(Bloco9h, "Ana Lopes"));
+            Verificar.Igual(1, LivresNoBloco(Bloco10h, "Carlos Gomes"));
+            Verificar.Igual(0, CatalogoServico.InstrutoresLivres(TercaDepoisDaCarteiraDaAna).Select("nome = 'Ana Lopes'").Length);
+
+            Verificar.Igual(0, CatalogoServico.VeiculosLivres(CategoriaB, Terca, Bloco9h).Rows.Count);
+            Verificar.Igual(1, CatalogoServico.VeiculosLivres(CategoriaB, Terca, Bloco10h).Rows.Count);
+        }
+
+        private static int LivresNoBloco(int idBloco, string instrutor)
+        {
+            return CatalogoServico.InstrutoresLivres(Terca).Select("id_bloco = " + idBloco + " AND nome = '" + instrutor + "'").Length;
+        }
+
+        private static void AulaNoPassado()
+        {
+            Verificar.Recusa("datas passadas", () =>
+                AgendamentoServico.MarcarAula(TipoAula.Pratica, CategoriaB, Carlos, Clio, Bloco9h, Ontem, Joana));
+
+            MarcarAulaDeCarro(Bloco9h, Joana);
+        }
+
+        private static void AlunoEmAulaQueJaPassou()
+        {
+            int aula = MarcarAulaDeMota(Rui);
+            Relogio.Agora = () => TercaSeguinte;
+
+            Verificar.Recusa("já passou", () => AgendamentoServico.AdicionarAluno(aula, Tiago));
         }
 
         private static void MarcacaoRecusadaNaoGrava()

@@ -2,6 +2,8 @@
 -- Grupo P1G6 - SQL Server
 USE AgendamentoEC;
 
+DROP TABLE IF EXISTS Auditoria;
+DROP TABLE IF EXISTS Utilizador;
 DROP TABLE IF EXISTS Aula_Realizada;
 DROP TABLE IF EXISTS Agendamento_Inscricao;
 DROP TABLE IF EXISTS Agendamento_Aula;
@@ -42,6 +44,28 @@ CREATE TABLE Aluno (
     CONSTRAINT UQ_Aluno_email UNIQUE (email),
     CONSTRAINT CK_Aluno_nif CHECK (nif NOT LIKE '%[^0-9]%')
 );
+
+-- contas da aplicação: o Cliente é sempre um aluno e o Funcionário nunca;
+-- a palavra-passe não fica guardada, só o hash (PBKDF2) e o salt, os dois em Base64
+CREATE TABLE Utilizador (
+    id_utilizador    INT IDENTITY(1,1)  NOT NULL,
+    nome_utilizador  VARCHAR(30)        NOT NULL,
+    perfil           VARCHAR(12)        NOT NULL,
+    id_aluno         INT,
+    hash_password    VARCHAR(44)        NOT NULL,
+    salt             VARCHAR(24)        NOT NULL,
+    CONSTRAINT PK_Utilizador PRIMARY KEY (id_utilizador),
+    CONSTRAINT FK_Utilizador_Aluno FOREIGN KEY (id_aluno) REFERENCES Aluno (id_aluno),
+    CONSTRAINT UQ_Utilizador_nome UNIQUE (nome_utilizador),
+    CONSTRAINT CK_Utilizador_aluno CHECK (
+        (perfil = 'Cliente' AND id_aluno IS NOT NULL) OR
+        (perfil = 'Funcionario' AND id_aluno IS NULL))
+);
+
+-- cada aluno tem no máximo uma conta
+CREATE UNIQUE INDEX UX_Utilizador_aluno
+    ON Utilizador (id_aluno)
+    WHERE id_aluno IS NOT NULL;
 
 CREATE TABLE Instrutor (
     id_instrutor            INT IDENTITY(1,1)  NOT NULL,
@@ -116,6 +140,12 @@ CREATE TABLE Inscricao (
     CONSTRAINT CK_Inscricao_estado CHECK (estado_inscricao IN ('Ativa', 'Concluida', 'Cancelada'))
 );
 
+-- um aluno só tem uma inscrição ativa em cada pacote;
+-- depois de concluída ou cancelada, pode voltar a inscrever-se
+CREATE UNIQUE INDEX UX_Inscricao_ativa
+    ON Inscricao (id_aluno, id_pacote)
+    WHERE estado_inscricao = 'Ativa';
+
 CREATE TABLE Inscricao_Categoria (
     id_inscricao  INT  NOT NULL,
     id_categoria  INT  NOT NULL,
@@ -153,6 +183,11 @@ CREATE TABLE Exame (
     CONSTRAINT CK_Exame_tipo CHECK (tipo_exame IN ('Teorico', 'Pratico')),
     CONSTRAINT CK_Exame_resultado CHECK (resultado IN ('Pendente', 'Aprovado', 'Reprovado', 'Faltou'))
 );
+
+-- só há um exame à espera de resultado por inscrição, categoria e tipo
+CREATE UNIQUE INDEX UX_Exame_pendente
+    ON Exame (id_inscricao, id_categoria, tipo_exame)
+    WHERE resultado = 'Pendente';
 
 -- dia_semana: 1 = segunda-feira ... 7 = domingo
 CREATE TABLE Disponibilidade_Instrutor (
@@ -221,4 +256,18 @@ CREATE TABLE Aula_Realizada (
     CONSTRAINT FK_Aula_Realizada_Agend_Insc FOREIGN KEY (id_agendamento, id_inscricao) REFERENCES Agendamento_Inscricao (id_agendamento, id_inscricao),
     CONSTRAINT CK_Aula_Realizada_presenca CHECK (presenca IN ('Presente', 'Faltou')),
     CONSTRAINT CK_Aula_Realizada_nota CHECK (nota_instrutor BETWEEN 1 AND 5)
+);
+
+-- quem fez o quê e quando: é a aplicação que escreve aqui, na mesma transação da operação;
+-- não tem chave estrangeira para Utilizador porque também guarda as entradas recusadas
+CREATE TABLE Auditoria (
+    id_auditoria  INT IDENTITY(1,1)  NOT NULL,
+    data_hora     DATETIME           NOT NULL DEFAULT GETDATE(),
+    utilizador    VARCHAR(30)        NOT NULL,
+    perfil        VARCHAR(12),
+    operacao      VARCHAR(40)        NOT NULL,
+    entidade      VARCHAR(30)        NOT NULL,
+    id_registo    INT,
+    detalhe       VARCHAR(200),
+    CONSTRAINT PK_Auditoria PRIMARY KEY (id_auditoria)
 );

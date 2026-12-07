@@ -6,14 +6,16 @@ namespace EscolaConducao.Dados
 {
     public static class PagamentoDados
     {
-        public static DataTable ListarDaInscricao(Ligacao bd, int idInscricao)
+        public static DataTable ListarDaInscricao(Ligacao bd, int idInscricao, int? idAluno)
         {
             return bd.Consultar(@"
-                SELECT id_pagamento, data_pagamento, valor, metodo_pagamento, estado_pagamento
-                FROM Pagamento
-                WHERE id_inscricao = @id_inscricao
-                ORDER BY id_pagamento",
-                Ligacao.Parametro("@id_inscricao", idInscricao));
+                SELECT p.id_pagamento, p.data_pagamento, p.valor, p.metodo_pagamento, p.estado_pagamento
+                FROM Pagamento p
+                JOIN Inscricao i ON i.id_inscricao = p.id_inscricao
+                WHERE p.id_inscricao = @id_inscricao AND (@id_aluno IS NULL OR i.id_aluno = @id_aluno)
+                ORDER BY p.id_pagamento",
+                Ligacao.Parametro("@id_inscricao", idInscricao),
+                Ligacao.Parametro("@id_aluno", idAluno));
         }
 
         public static Pagamento Obter(Ligacao bd, int idPagamento)

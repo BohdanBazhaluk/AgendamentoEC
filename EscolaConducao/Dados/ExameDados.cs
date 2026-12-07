@@ -1,27 +1,54 @@
 ﻿using System;
 using System.Data;
+using EscolaConducao.Modelos;
 
 namespace EscolaConducao.Dados
 {
     public static class ExameDados
     {
-        public static DataTable ListarDaInscricao(Ligacao bd, int idInscricao)
+        public static DataTable ListarDaInscricao(Ligacao bd, int idInscricao, int? idAluno)
         {
             return bd.Consultar(@"
                 SELECT e.id_exame, c.sigla AS categoria, e.tipo_exame, e.data_hora,
                        e.centro_exame, e.taxa_imt_paga, e.resultado
                 FROM Exame e
                 JOIN Categoria_Carta c ON c.id_categoria = e.id_categoria
-                WHERE e.id_inscricao = @id_inscricao
+                JOIN Inscricao i ON i.id_inscricao = e.id_inscricao
+                WHERE e.id_inscricao = @id_inscricao AND (@id_aluno IS NULL OR i.id_aluno = @id_aluno)
                 ORDER BY e.data_hora",
-                Ligacao.Parametro("@id_inscricao", idInscricao));
+                Ligacao.Parametro("@id_inscricao", idInscricao),
+                Ligacao.Parametro("@id_aluno", idAluno));
         }
 
-        public static bool Existe(Ligacao bd, int idExame)
+        public static Exame Obter(Ligacao bd, int idExame)
         {
-            return bd.Contar(
-                "SELECT COUNT(*) FROM Exame WHERE id_exame = @id_exame",
-                Ligacao.Parametro("@id_exame", idExame)) > 0;
+            DataTable tabela = bd.Consultar(
+                "SELECT id_inscricao, id_categoria, tipo_exame, resultado FROM Exame WHERE id_exame = @id_exame",
+                Ligacao.Parametro("@id_exame", idExame));
+            if (tabela.Rows.Count == 0)
+                return null;
+
+            DataRow linha = tabela.Rows[0];
+            return new Exame
+            {
+                Id = idExame,
+                IdInscricao = Convert.ToInt32(linha["id_inscricao"]),
+                IdCategoria = Convert.ToInt32(linha["id_categoria"]),
+                Tipo = Convert.ToString(linha["tipo_exame"]),
+                Resultado = Convert.ToString(linha["resultado"])
+            };
+        }
+
+        public static bool ExistePendente(Ligacao bd, int idInscricao, int idCategoria, string tipoExame)
+        {
+            return bd.Contar(@"
+                SELECT COUNT(*)
+                FROM Exame
+                WHERE id_inscricao = @id_inscricao AND id_categoria = @id_categoria
+                  AND tipo_exame = @tipo_exame AND resultado = 'Pendente'",
+                Ligacao.Parametro("@id_inscricao", idInscricao),
+                Ligacao.Parametro("@id_categoria", idCategoria),
+                Ligacao.Parametro("@tipo_exame", tipoExame)) > 0;
         }
 
         public static int Inserir(Ligacao bd, int idInscricao, int idCategoria, string tipoExame, DateTime dataHora,

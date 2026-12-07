@@ -1,5 +1,11 @@
 ﻿namespace EscolaConducao.Modelos
 {
+    public static class Perfil
+    {
+        public const string Funcionario = "Funcionario";
+        public const string Cliente = "Cliente";
+    }
+
     public static class TipoAula
     {
         public const string Teorica = "Teorica";
@@ -12,6 +18,8 @@
     {
         public const string Marcado = "Marcado";
         public const string Cancelado = "Cancelado";
+
+        public static readonly string[] Todos = { Marcado, Cancelado };
     }
 
     public static class EstadoInscricao
@@ -35,6 +43,7 @@
         public const string Anulado = "Anulado";
 
         public static readonly string[] AoRegistar = { Pago, Pendente };
+        public static readonly string[] Todos = { Pago, Pendente, Anulado };
     }
 
     public static class MetodoPagamento
@@ -57,6 +66,8 @@
 
     public static class ResultadoExame
     {
-        public static readonly string[] Todos = { "Pendente", "Aprovado", "Reprovado", "Faltou" };
+        public const string Pendente = "Pendente";
+
+        public static readonly string[] Todos = { Pendente, "Aprovado", "Reprovado", "Faltou" };
     }
 }

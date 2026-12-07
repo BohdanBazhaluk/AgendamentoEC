@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Data;
 using System.Windows.Forms;
 using EscolaConducao.Modelos;
 using EscolaConducao.Servicos;
@@ -12,6 +13,7 @@ namespace EscolaConducao.Formularios
         public FormAlunos()
         {
             InitializeComponent();
+            Tema.Aplicar(this);
         }
 
         private void FormAlunos_Load(object sender, EventArgs e)
@@ -34,6 +36,13 @@ namespace EscolaConducao.Formularios
                 "email", "Email",
                 "telefone", "Telefone",
                 "data_nascimento", "Data de nascimento");
+            Filtrar();
+        }
+
+        private void Filtrar()
+        {
+            Controlos.Filtrar(dgvAlunos.DataSource as DataTable,
+                Controlos.FiltroTexto(txtPesquisa.Text, "nome", "nif", "email"));
         }
 
         private void CarregarInscricoes()
@@ -44,6 +53,11 @@ namespace EscolaConducao.Formularios
                 "data_licenca", "Data da licença",
                 "validade_licenca", "Válida até",
                 "estado_inscricao", "Estado");
+        }
+
+        private void txtPesquisa_TextChanged(object sender, EventArgs e)
+        {
+            Filtrar();
         }
 
         private void dgvAlunos_SelectionChanged(object sender, EventArgs e)
@@ -61,6 +75,8 @@ namespace EscolaConducao.Formularios
             txtEmail.Text = Convert.ToString(linha.Cells["email"].Value);
             txtTelefone.Text = Convert.ToString(linha.Cells["telefone"].Value);
             dtpNascimento.Value = Convert.ToDateTime(linha.Cells["data_nascimento"].Value);
+            txtUtilizador.Text = UtilizadorServico.NomeDoAluno(idAluno.Value);
+            txtPalavraPasse.Clear();
 
             CarregarInscricoes();
         }
@@ -78,6 +94,8 @@ namespace EscolaConducao.Formularios
             txtNif.Clear();
             txtEmail.Clear();
             txtTelefone.Clear();
+            txtUtilizador.Clear();
+            txtPalavraPasse.Clear();
             dtpNascimento.Value = DateTime.Today.AddYears(-18);
             dgvInscricoes.DataSource = null;
         }
@@ -96,6 +114,7 @@ namespace EscolaConducao.Formularios
             if (!Controlos.Executar(() => idGuardado = GuardarAluno()))
                 return;
 
+            txtPesquisa.Clear();
             CarregarAlunos();
             Controlos.Selecionar(dgvAlunos, "id_aluno", idGuardado);
         }
@@ -107,6 +126,24 @@ namespace EscolaConducao.Formularios
 
             AlunoServico.Atualizar(idAluno.Value, txtNome.Text, txtNif.Text, txtEmail.Text, txtTelefone.Text, dtpNascimento.Value);
             return idAluno.Value;
+        }
+
+        private void btnAcesso_Click(object sender, EventArgs e)
+        {
+            if (idAluno == null)
+            {
+                Controlos.Aviso("Escolha o aluno.");
+                return;
+            }
+
+            bool definido = Controlos.Executar(() =>
+                UtilizadorServico.DefinirAcessoDoAluno(idAluno.Value, txtUtilizador.Text, txtPalavraPasse.Text));
+            if (!definido)
+                return;
+
+            txtUtilizador.Text = UtilizadorServico.NomeDoAluno(idAluno.Value);
+            txtPalavraPasse.Clear();
+            Controlos.Informar("O aluno já pode entrar na aplicação com este utilizador e palavra-passe.");
         }
 
         private void btnInscrever_Click(object sender, EventArgs e)

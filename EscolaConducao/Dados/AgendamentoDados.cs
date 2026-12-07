@@ -6,10 +6,10 @@ namespace EscolaConducao.Dados
 {
     public static class AgendamentoDados
     {
-        public static DataTable ListarDoDia(Ligacao bd, DateTime data)
+        public static DataTable ListarEntre(Ligacao bd, DateTime inicio, DateTime fim, int? idAluno)
         {
             return bd.Consultar(@"
-                SELECT aa.id_agendamento, aa.id_categoria,
+                SELECT aa.id_agendamento, aa.id_categoria, aa.id_bloco, aa.data,
                        CAST(b.hora_inicio AS VARCHAR(5)) AS hora,
                        aa.tipo_aula, c.sigla AS categoria, i.nome AS instrutor,
                        v.matricula AS veiculo, aa.estado,
@@ -21,9 +21,16 @@ namespace EscolaConducao.Dados
                 JOIN Categoria_Carta c ON c.id_categoria = aa.id_categoria
                 JOIN Instrutor i ON i.id_instrutor = aa.id_instrutor
                 LEFT JOIN Veiculo v ON v.id_veiculo = aa.id_veiculo
-                WHERE aa.data = @data
-                ORDER BY b.hora_inicio, aa.id_agendamento",
-                Ligacao.Parametro("@data", data));
+                WHERE aa.data BETWEEN @inicio AND @fim
+                  AND (@id_aluno IS NULL OR EXISTS (SELECT *
+                                                    FROM Agendamento_Inscricao ai
+                                                    JOIN Inscricao ins ON ins.id_inscricao = ai.id_inscricao
+                                                    WHERE ai.id_agendamento = aa.id_agendamento
+                                                      AND ins.id_aluno = @id_aluno))
+                ORDER BY aa.data, b.hora_inicio, aa.id_agendamento",
+                Ligacao.Parametro("@inicio", inicio),
+                Ligacao.Parametro("@fim", fim),
+                Ligacao.Parametro("@id_aluno", idAluno));
         }
 
         public static DataTable ListarAlunos(Ligacao bd, int idAgendamento)
@@ -129,6 +136,20 @@ namespace EscolaConducao.Dados
                   AND aa.estado = 'Marcado'",
                 Ligacao.Parametro("@id_inscricao", idInscricao),
                 Ligacao.Parametro("@tipo_aula", tipoAula));
+        }
+
+        public static int ContarAulasPorDar(Ligacao bd, int idInscricao, DateTime hoje)
+        {
+            return bd.Contar(@"
+                SELECT COUNT(*)
+                FROM Agendamento_Inscricao ai
+                JOIN Agendamento_Aula aa ON aa.id_agendamento = ai.id_agendamento
+                WHERE ai.id_inscricao = @id_inscricao AND aa.estado = 'Marcado' AND aa.data >= @hoje
+                  AND NOT EXISTS (SELECT * FROM Aula_Realizada ar
+                                  WHERE ar.id_agendamento = ai.id_agendamento
+                                    AND ar.id_inscricao = ai.id_inscricao)",
+                Ligacao.Parametro("@id_inscricao", idInscricao),
+                Ligacao.Parametro("@hoje", hoje));
         }
 
         public static int Inserir(Ligacao bd, int idCategoria, int idInstrutor, int? idVeiculo, int idBloco, DateTime data, string tipoAula)

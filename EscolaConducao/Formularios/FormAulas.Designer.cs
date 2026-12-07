@@ -65,6 +65,7 @@
             // 
             // dgvAulas
             // 
+            this.dgvAulas.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.dgvAulas.AllowUserToAddRows = false;
             this.dgvAulas.AllowUserToDeleteRows = false;
             this.dgvAulas.AllowUserToResizeRows = false;
@@ -82,6 +83,7 @@
             // 
             // grpPresencas
             // 
+            this.grpPresencas.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.grpPresencas.Controls.Add(this.dgvAlunos);
             this.grpPresencas.Controls.Add(this.lblPresenca);
             this.grpPresencas.Controls.Add(this.cmbPresenca);
@@ -99,6 +101,7 @@
             // 
             // dgvAlunos
             // 
+            this.dgvAlunos.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.dgvAlunos.AllowUserToAddRows = false;
             this.dgvAlunos.AllowUserToDeleteRows = false;
             this.dgvAlunos.AllowUserToResizeRows = false;
@@ -115,6 +118,7 @@
             // 
             // lblPresenca
             // 
+            this.lblPresenca.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblPresenca.AutoSize = true;
             this.lblPresenca.Location = new System.Drawing.Point(584, 28);
             this.lblPresenca.Name = "lblPresenca";
@@ -124,6 +128,7 @@
             // 
             // cmbPresenca
             // 
+            this.cmbPresenca.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.cmbPresenca.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbPresenca.FormattingEnabled = true;
             this.cmbPresenca.Location = new System.Drawing.Point(664, 25);
@@ -133,6 +138,7 @@
             // 
             // lblNota
             // 
+            this.lblNota.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblNota.AutoSize = true;
             this.lblNota.Location = new System.Drawing.Point(584, 58);
             this.lblNota.Name = "lblNota";
@@ -142,6 +148,7 @@
             // 
             // cmbNota
             // 
+            this.cmbNota.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.cmbNota.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbNota.FormattingEnabled = true;
             this.cmbNota.Location = new System.Drawing.Point(664, 55);
@@ -151,6 +158,7 @@
             // 
             // lblObservacoes
             // 
+            this.lblObservacoes.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.lblObservacoes.AutoSize = true;
             this.lblObservacoes.Location = new System.Drawing.Point(584, 88);
             this.lblObservacoes.Name = "lblObservacoes";
@@ -160,6 +168,7 @@
             // 
             // txtObservacoes
             // 
+            this.txtObservacoes.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.txtObservacoes.Location = new System.Drawing.Point(584, 106);
             this.txtObservacoes.MaxLength = 300;
             this.txtObservacoes.Multiline = true;
@@ -169,6 +178,7 @@
             // 
             // btnRegistar
             // 
+            this.btnRegistar.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btnRegistar.Location = new System.Drawing.Point(584, 228);
             this.btnRegistar.Name = "btnRegistar";
             this.btnRegistar.Size = new System.Drawing.Size(278, 30);
@@ -186,8 +196,7 @@
             this.Controls.Add(this.dtpDia);
             this.Controls.Add(this.dgvAulas);
             this.Controls.Add(this.grpPresencas);
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
-            this.MaximizeBox = false;
+            this.MinimumSize = new System.Drawing.Size(916, 599);
             this.Name = "FormAulas";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "Realização de aulas";

@@ -9,20 +9,13 @@ namespace EscolaConducao.Formularios
         public FormPrincipal()
         {
             InitializeComponent();
+            Tema.Aplicar(this);
+            Tema.Titulo(lblTitulo);
         }
 
-        private void FormPrincipal_Shown(object sender, EventArgs e)
+        private void FormPrincipal_Load(object sender, EventArgs e)
         {
-            Refresh();
-            bool ligado = Controlos.Executar(CatalogoServico.VerificarLigacao);
-
-            btnAlunos.Enabled = ligado;
-            btnAgendamentos.Enabled = ligado;
-            btnAulas.Enabled = ligado;
-            btnPagamentosExames.Enabled = ligado;
-            lblLigacao.Text = ligado
-                ? "Ligado à base de dados."
-                : "Sem ligação. Corrigir a connection string no App.config.";
+            lblSessao.Text = "Sessão de " + Sessao.Atual.Nome + " (funcionário)";
         }
 
         private void btnAlunos_Click(object sender, EventArgs e)
@@ -43,6 +36,22 @@ namespace EscolaConducao.Formularios
         private void btnPagamentosExames_Click(object sender, EventArgs e)
         {
             Abrir(new FormPagamentosExames());
+        }
+
+        private void btnInstrutores_Click(object sender, EventArgs e)
+        {
+            Abrir(new FormInstrutores());
+        }
+
+        private void btnAuditoria_Click(object sender, EventArgs e)
+        {
+            Abrir(new FormAuditoria());
+        }
+
+        private void btnSair_Click(object sender, EventArgs e)
+        {
+            UtilizadorServico.Sair();
+            Close();
         }
 
         private void Abrir(Form formulario)

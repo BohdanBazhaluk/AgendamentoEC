@@ -9,6 +9,8 @@ namespace EscolaConducao.Servicos
     {
         public static DataTable Listar()
         {
+            Sessao.ExigirFuncionario();
+
             using (Ligacao bd = new Ligacao())
             {
                 return AlunoDados.Listar(bd);
@@ -17,6 +19,8 @@ namespace EscolaConducao.Servicos
 
         public static int Criar(string nome, string nif, string email, string telefone, DateTime dataNascimento)
         {
+            Sessao.ExigirFuncionario();
+
             nome = Limpar(nome);
             nif = Limpar(nif);
             email = Limpar(email);
@@ -27,6 +31,7 @@ namespace EscolaConducao.Servicos
 
                 Validar(bd, 0, nome, nif, email, dataNascimento);
                 int idAluno = AlunoDados.Inserir(bd, nome, nif, email, TextoOuNulo(telefone), dataNascimento.Date);
+                AuditoriaServico.Registar(bd, "Criar aluno", "Aluno", idAluno, nome);
 
                 bd.Confirmar();
                 return idAluno;
@@ -35,6 +40,8 @@ namespace EscolaConducao.Servicos
 
         public static void Atualizar(int idAluno, string nome, string nif, string email, string telefone, DateTime dataNascimento)
         {
+            Sessao.ExigirFuncionario();
+
             nome = Limpar(nome);
             nif = Limpar(nif);
             email = Limpar(email);
@@ -45,6 +52,7 @@ namespace EscolaConducao.Servicos
 
                 Validar(bd, idAluno, nome, nif, email, dataNascimento);
                 AlunoDados.Atualizar(bd, idAluno, nome, nif, email, TextoOuNulo(telefone), dataNascimento.Date);
+                AuditoriaServico.Registar(bd, "Alterar aluno", "Aluno", idAluno, nome);
 
                 bd.Confirmar();
             }
@@ -58,7 +66,7 @@ namespace EscolaConducao.Servicos
                 throw new RegraNegocioException("O NIF tem de ter 9 algarismos.");
             if (!email.Contains("@"))
                 throw new RegraNegocioException("Indique um email válido.");
-            if (dataNascimento.Date >= DateTime.Today)
+            if (dataNascimento.Date >= Relogio.Hoje)
                 throw new RegraNegocioException("A data de nascimento tem de ser anterior a hoje.");
 
             if (AlunoDados.ExisteNif(bd, nif, idAluno))

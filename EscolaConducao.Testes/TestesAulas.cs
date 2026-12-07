@@ -18,6 +18,7 @@ namespace EscolaConducao.Testes
             Program.Teste("A presença só pode ser Presente ou Faltou", PresencaInvalida);
             Program.Teste("A nota vai de 1 a 5 e quem faltou não tem nota", NotaInvalida);
             Program.Teste("Aula com presenças não pode ser cancelada nem perder esse aluno", AulaRealizadaFicaFechada);
+            Program.Teste("Não se regista presença antes do dia da aula", PresencaAntesDaAula);
         }
 
         private static int AulaDeMotaComDoisAlunos()
@@ -90,6 +91,17 @@ namespace EscolaConducao.Testes
             Verificar.Recusa("1 a 5", () => AulaServico.RegistarPresenca(aula, Rui, Presenca.Presente, 6, null));
             Verificar.Recusa("1 a 5", () => AulaServico.RegistarPresenca(aula, Rui, Presenca.Presente, 0, null));
             Verificar.Recusa("não tem nota", () => AulaServico.RegistarPresenca(aula, Rui, Presenca.Faltou, 3, null));
+        }
+
+        private static void PresencaAntesDaAula()
+        {
+            int aula = AgendamentoServico.MarcarAula(TipoAula.Pratica, CategoriaA1, Carlos, Mota, Bloco9h, TercaSeguinte, Rui);
+
+            Verificar.Recusa("ainda não aconteceu", () =>
+                AulaServico.RegistarPresenca(aula, Rui, Presenca.Presente, 4, null));
+
+            Relogio.Agora = () => TercaSeguinte;
+            AulaServico.RegistarPresenca(aula, Rui, Presenca.Presente, 4, null);
         }
 
         private static void AulaRealizadaFicaFechada()

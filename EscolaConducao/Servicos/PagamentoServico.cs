@@ -10,7 +10,8 @@ namespace EscolaConducao.Servicos
         {
             using (Ligacao bd = new Ligacao())
             {
-                return PagamentoDados.ListarDaInscricao(bd, idInscricao);
+                Sessao.ExigirInscricao(bd, idInscricao);
+                return PagamentoDados.ListarDaInscricao(bd, idInscricao, Sessao.IdAlunoDoCliente);
             }
         }
 
@@ -18,12 +19,15 @@ namespace EscolaConducao.Servicos
         {
             using (Ligacao bd = new Ligacao())
             {
+                Sessao.ExigirInscricao(bd, idInscricao);
                 return PagamentoDados.TotalPago(bd, idInscricao);
             }
         }
 
         public static int Registar(int idInscricao, decimal valor, string metodo, string estado)
         {
+            Sessao.ExigirFuncionario();
+
             using (Ligacao bd = new Ligacao())
             {
                 bd.IniciarTransacao();
@@ -48,11 +52,16 @@ namespace EscolaConducao.Servicos
             if (estado == EstadoPagamento.Pago)
                 ValidarTotal(bd, inscricao, valor);
 
-            return PagamentoDados.Inserir(bd, inscricao.Id, valor, metodo, estado);
+            int idPagamento = PagamentoDados.Inserir(bd, inscricao.Id, valor, metodo, estado);
+            AuditoriaServico.Registar(bd, "Registar pagamento", "Pagamento", idPagamento,
+                valor.ToString("N2") + " €, " + estado + ", inscrição " + inscricao.Id);
+            return idPagamento;
         }
 
         public static void MarcarComoPago(int idPagamento)
         {
+            Sessao.ExigirFuncionario();
+
             using (Ligacao bd = new Ligacao())
             {
                 bd.IniciarTransacao();
@@ -63,6 +72,7 @@ namespace EscolaConducao.Servicos
 
                 ValidarTotal(bd, InscricaoDados.Obter(bd, pagamento.IdInscricao), pagamento.Valor);
                 PagamentoDados.AlterarEstado(bd, idPagamento, EstadoPagamento.Pago);
+                AuditoriaServico.Registar(bd, "Confirmar pagamento", "Pagamento", idPagamento, null);
 
                 bd.Confirmar();
             }
@@ -70,6 +80,8 @@ namespace EscolaConducao.Servicos
 
         public static void Anular(int idPagamento)
         {
+            Sessao.ExigirFuncionario();
+
             using (Ligacao bd = new Ligacao())
             {
                 bd.IniciarTransacao();
@@ -79,6 +91,8 @@ namespace EscolaConducao.Servicos
                     throw new RegraNegocioException("O pagamento já está anulado.");
 
                 PagamentoDados.AlterarEstado(bd, idPagamento, EstadoPagamento.Anulado);
+                AuditoriaServico.Registar(bd, "Anular pagamento", "Pagamento", idPagamento,
+                    "estava " + pagamento.Estado);
 
                 bd.Confirmar();
             }
