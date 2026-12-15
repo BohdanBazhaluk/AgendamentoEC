@@ -15,10 +15,5 @@ namespace EscolaConducao.Servicos
                 return AuditoriaDados.Listar(bd, inicio.Date, fim.Date.AddDays(1));
             }
         }
-
-        internal static void Registar(Ligacao bd, string operacao, string entidade, int? idRegisto, string detalhe)
-        {
-            AuditoriaDados.Inserir(bd, Sessao.Atual.Nome, Sessao.Atual.Perfil, operacao, entidade, idRegisto, detalhe);
-        }
     }
 }

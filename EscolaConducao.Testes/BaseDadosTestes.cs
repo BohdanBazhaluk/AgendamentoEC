@@ -28,12 +28,28 @@ namespace EscolaConducao.Testes
             }
 
             string pasta = AppDomain.CurrentDomain.BaseDirectory;
-            string ddl = File.ReadAllText(Path.Combine(pasta, "escola_conducao_ddl.sql"));
-            ddl = Regex.Replace(ddl, @"^\s*USE\s.*$", "", RegexOptions.Multiline | RegexOptions.IgnoreCase);
+            string[] scripts =
+            {
+                "escola_conducao_ddl.sql", "escola_conducao_udf.sql",
+                "escola_conducao_triggers.sql", "escola_conducao_sp.sql"
+            };
 
             using (Ligacao bd = new Ligacao())
             {
-                bd.Executar(ddl);
+                foreach (string script in scripts)
+                    Correr(bd, File.ReadAllText(Path.Combine(pasta, script)));
+            }
+        }
+
+        // tira o USE (a base de dados é a dos testes) e corre cada lote, separado por GO, de sua vez
+        private static void Correr(Ligacao bd, string sql)
+        {
+            sql = Regex.Replace(sql, @"^\s*USE\s.*$", "", RegexOptions.Multiline | RegexOptions.IgnoreCase);
+
+            foreach (string lote in Regex.Split(sql, @"^\s*GO\s*$", RegexOptions.Multiline | RegexOptions.IgnoreCase))
+            {
+                if (lote.Trim() != "")
+                    bd.Executar(lote);
             }
         }
     }

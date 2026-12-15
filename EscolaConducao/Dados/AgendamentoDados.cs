@@ -71,123 +71,42 @@ namespace EscolaConducao.Dados
             };
         }
 
-        public static bool InstrutorOcupado(Ligacao bd, int idInstrutor, DateTime data, int idBloco)
+        public static int Marcar(Ligacao bd, string tipoAula, int idCategoria, int idInstrutor, int? idVeiculo, int idBloco, DateTime data, int idInscricao)
         {
-            return bd.Contar(@"
-                SELECT COUNT(*)
-                FROM Agendamento_Aula
-                WHERE id_instrutor = @id_instrutor AND data = @data AND id_bloco = @id_bloco
-                  AND estado = 'Marcado'",
-                Ligacao.Parametro("@id_instrutor", idInstrutor),
-                Ligacao.Parametro("@data", data),
-                Ligacao.Parametro("@id_bloco", idBloco)) > 0;
-        }
-
-        public static bool VeiculoOcupado(Ligacao bd, int idVeiculo, DateTime data, int idBloco)
-        {
-            return bd.Contar(@"
-                SELECT COUNT(*)
-                FROM Agendamento_Aula
-                WHERE id_veiculo = @id_veiculo AND data = @data AND id_bloco = @id_bloco
-                  AND estado = 'Marcado'",
-                Ligacao.Parametro("@id_veiculo", idVeiculo),
-                Ligacao.Parametro("@data", data),
-                Ligacao.Parametro("@id_bloco", idBloco)) > 0;
-        }
-
-        public static bool AlunoOcupado(Ligacao bd, int idAluno, DateTime data, int idBloco)
-        {
-            return bd.Contar(@"
-                SELECT COUNT(*)
-                FROM Agendamento_Inscricao ai
-                JOIN Agendamento_Aula aa ON aa.id_agendamento = ai.id_agendamento
-                JOIN Inscricao i ON i.id_inscricao = ai.id_inscricao
-                WHERE i.id_aluno = @id_aluno AND aa.data = @data AND aa.id_bloco = @id_bloco
-                  AND aa.estado = 'Marcado'",
-                Ligacao.Parametro("@id_aluno", idAluno),
-                Ligacao.Parametro("@data", data),
-                Ligacao.Parametro("@id_bloco", idBloco)) > 0;
-        }
-
-        public static bool EstaNaAula(Ligacao bd, int idAgendamento, int idInscricao)
-        {
-            return bd.Contar(@"
-                SELECT COUNT(*)
-                FROM Agendamento_Inscricao
-                WHERE id_agendamento = @id_agendamento AND id_inscricao = @id_inscricao",
-                Ligacao.Parametro("@id_agendamento", idAgendamento),
-                Ligacao.Parametro("@id_inscricao", idInscricao)) > 0;
-        }
-
-        public static int ContarAlunos(Ligacao bd, int idAgendamento)
-        {
-            return bd.Contar(
-                "SELECT COUNT(*) FROM Agendamento_Inscricao WHERE id_agendamento = @id_agendamento",
-                Ligacao.Parametro("@id_agendamento", idAgendamento));
-        }
-
-        public static int ContarAulasDaInscricao(Ligacao bd, int idInscricao, string tipoAula)
-        {
-            return bd.Contar(@"
-                SELECT COUNT(*)
-                FROM Agendamento_Inscricao ai
-                JOIN Agendamento_Aula aa ON aa.id_agendamento = ai.id_agendamento
-                WHERE ai.id_inscricao = @id_inscricao AND aa.tipo_aula = @tipo_aula
-                  AND aa.estado = 'Marcado'",
-                Ligacao.Parametro("@id_inscricao", idInscricao),
-                Ligacao.Parametro("@tipo_aula", tipoAula));
-        }
-
-        public static int ContarAulasPorDar(Ligacao bd, int idInscricao, DateTime hoje)
-        {
-            return bd.Contar(@"
-                SELECT COUNT(*)
-                FROM Agendamento_Inscricao ai
-                JOIN Agendamento_Aula aa ON aa.id_agendamento = ai.id_agendamento
-                WHERE ai.id_inscricao = @id_inscricao AND aa.estado = 'Marcado' AND aa.data >= @hoje
-                  AND NOT EXISTS (SELECT * FROM Aula_Realizada ar
-                                  WHERE ar.id_agendamento = ai.id_agendamento
-                                    AND ar.id_inscricao = ai.id_inscricao)",
-                Ligacao.Parametro("@id_inscricao", idInscricao),
-                Ligacao.Parametro("@hoje", hoje));
-        }
-
-        public static int Inserir(Ligacao bd, int idCategoria, int idInstrutor, int? idVeiculo, int idBloco, DateTime data, string tipoAula)
-        {
-            return bd.Inserir(@"
-                INSERT INTO Agendamento_Aula (id_categoria, id_instrutor, id_veiculo, id_bloco, data, tipo_aula)
-                VALUES (@id_categoria, @id_instrutor, @id_veiculo, @id_bloco, @data, @tipo_aula)",
+            return Convert.ToInt32(bd.ChamarSP("sp_MarcarAula",
+                Ligacao.Parametro("@tipo_aula", tipoAula),
                 Ligacao.Parametro("@id_categoria", idCategoria),
                 Ligacao.Parametro("@id_instrutor", idInstrutor),
                 Ligacao.Parametro("@id_veiculo", idVeiculo),
                 Ligacao.Parametro("@id_bloco", idBloco),
                 Ligacao.Parametro("@data", data),
-                Ligacao.Parametro("@tipo_aula", tipoAula));
+                Ligacao.Parametro("@id_inscricao", idInscricao)));
         }
 
-        public static void InserirAluno(Ligacao bd, int idAgendamento, int idInscricao, int idCategoria)
+        public static void JuntarAluno(Ligacao bd, int idAgendamento, int idInscricao)
         {
-            bd.Executar(@"
-                INSERT INTO Agendamento_Inscricao (id_agendamento, id_inscricao, id_categoria)
-                VALUES (@id_agendamento, @id_inscricao, @id_categoria)",
+            bd.ChamarSP("sp_JuntarAluno",
                 Ligacao.Parametro("@id_agendamento", idAgendamento),
-                Ligacao.Parametro("@id_inscricao", idInscricao),
-                Ligacao.Parametro("@id_categoria", idCategoria));
+                Ligacao.Parametro("@id_inscricao", idInscricao));
         }
 
-        public static void RemoverAluno(Ligacao bd, int idAgendamento, int idInscricao)
+        public static void RetirarAluno(Ligacao bd, int idAgendamento, int idInscricao)
         {
-            bd.Executar(@"
-                DELETE FROM Agendamento_Inscricao
-                WHERE id_agendamento = @id_agendamento AND id_inscricao = @id_inscricao",
+            bd.ChamarSP("sp_RetirarAluno",
+                Ligacao.Parametro("@id_agendamento", idAgendamento),
+                Ligacao.Parametro("@id_inscricao", idInscricao));
+        }
+
+        public static void Desmarcar(Ligacao bd, int idAgendamento, int idInscricao)
+        {
+            bd.ChamarSP("sp_DesmarcarAula",
                 Ligacao.Parametro("@id_agendamento", idAgendamento),
                 Ligacao.Parametro("@id_inscricao", idInscricao));
         }
 
         public static void Cancelar(Ligacao bd, int idAgendamento)
         {
-            bd.Executar(
-                "UPDATE Agendamento_Aula SET estado = 'Cancelado' WHERE id_agendamento = @id_agendamento",
+            bd.ChamarSP("sp_CancelarAula",
                 Ligacao.Parametro("@id_agendamento", idAgendamento));
         }
     }

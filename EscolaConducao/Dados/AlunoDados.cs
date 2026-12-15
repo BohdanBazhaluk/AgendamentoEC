@@ -13,46 +13,25 @@ namespace EscolaConducao.Dados
                 ORDER BY nome");
         }
 
-        public static bool ExisteNif(Ligacao bd, string nif, int idAlunoAIgnorar)
+        public static int Criar(Ligacao bd, string nome, string nif, string email, string telefone, DateTime dataNascimento)
         {
-            return bd.Contar(
-                "SELECT COUNT(*) FROM Aluno WHERE nif = @nif AND id_aluno <> @id_aluno",
+            return Convert.ToInt32(bd.ChamarSP("sp_CriarAluno",
+                Ligacao.Parametro("@nome", nome),
                 Ligacao.Parametro("@nif", nif),
-                Ligacao.Parametro("@id_aluno", idAlunoAIgnorar)) > 0;
-        }
-
-        public static bool ExisteEmail(Ligacao bd, string email, int idAlunoAIgnorar)
-        {
-            return bd.Contar(
-                "SELECT COUNT(*) FROM Aluno WHERE email = @email AND id_aluno <> @id_aluno",
                 Ligacao.Parametro("@email", email),
-                Ligacao.Parametro("@id_aluno", idAlunoAIgnorar)) > 0;
+                Ligacao.Parametro("@telefone", telefone),
+                Ligacao.Parametro("@data_nascimento", dataNascimento)));
         }
 
-        public static int Inserir(Ligacao bd, string nome, string nif, string email, string telefone, DateTime dataNascimento)
+        public static void Alterar(Ligacao bd, int idAluno, string nome, string nif, string email, string telefone, DateTime dataNascimento)
         {
-            return bd.Inserir(@"
-                INSERT INTO Aluno (nome, nif, email, telefone, data_nascimento)
-                VALUES (@nome, @nif, @email, @telefone, @data_nascimento)",
+            bd.ChamarSP("sp_AlterarAluno",
+                Ligacao.Parametro("@id_aluno", idAluno),
                 Ligacao.Parametro("@nome", nome),
                 Ligacao.Parametro("@nif", nif),
                 Ligacao.Parametro("@email", email),
                 Ligacao.Parametro("@telefone", telefone),
                 Ligacao.Parametro("@data_nascimento", dataNascimento));
-        }
-
-        public static void Atualizar(Ligacao bd, int idAluno, string nome, string nif, string email, string telefone, DateTime dataNascimento)
-        {
-            bd.Executar(@"
-                UPDATE Aluno
-                SET nome = @nome, nif = @nif, email = @email, telefone = @telefone, data_nascimento = @data_nascimento
-                WHERE id_aluno = @id_aluno",
-                Ligacao.Parametro("@nome", nome),
-                Ligacao.Parametro("@nif", nif),
-                Ligacao.Parametro("@email", email),
-                Ligacao.Parametro("@telefone", telefone),
-                Ligacao.Parametro("@data_nascimento", dataNascimento),
-                Ligacao.Parametro("@id_aluno", idAluno));
         }
     }
 }

@@ -21,7 +21,7 @@ DROP TABLE IF EXISTS Aluno;
 DROP TABLE IF EXISTS Categoria_Carta;
 
 
--- max_alunos_pratica: quantos alunos cabem numa aula prática da categoria (B = 1, motas = 2)
+-- max_alunos_pratica: alunos por aula prática (B = 1, A1 = 2)
 CREATE TABLE Categoria_Carta (
     id_categoria        INT IDENTITY(1,1)  NOT NULL,
     sigla               VARCHAR(5)         NOT NULL,
@@ -45,8 +45,7 @@ CREATE TABLE Aluno (
     CONSTRAINT CK_Aluno_nif CHECK (nif NOT LIKE '%[^0-9]%')
 );
 
--- contas da aplicação: o Cliente é sempre um aluno e o Funcionário nunca;
--- a palavra-passe não fica guardada, só o hash (PBKDF2) e o salt, os dois em Base64
+-- Contas da aplicação: guarda só o hash e o salt (Base64) (NÂO SABEMOS SE MANTEMOS OU NÃO)
 CREATE TABLE Utilizador (
     id_utilizador    INT IDENTITY(1,1)  NOT NULL,
     nome_utilizador  VARCHAR(30)        NOT NULL,
@@ -62,7 +61,7 @@ CREATE TABLE Utilizador (
         (perfil = 'Funcionario' AND id_aluno IS NULL))
 );
 
--- cada aluno tem no máximo uma conta
+-- Uma conta por aluno
 CREATE UNIQUE INDEX UX_Utilizador_aluno
     ON Utilizador (id_aluno)
     WHERE id_aluno IS NOT NULL;
@@ -140,8 +139,7 @@ CREATE TABLE Inscricao (
     CONSTRAINT CK_Inscricao_estado CHECK (estado_inscricao IN ('Ativa', 'Concluida', 'Cancelada'))
 );
 
--- um aluno só tem uma inscrição ativa em cada pacote;
--- depois de concluída ou cancelada, pode voltar a inscrever-se
+-- Uma inscrição ativa por aluno e pacote
 CREATE UNIQUE INDEX UX_Inscricao_ativa
     ON Inscricao (id_aluno, id_pacote)
     WHERE estado_inscricao = 'Ativa';
@@ -184,12 +182,12 @@ CREATE TABLE Exame (
     CONSTRAINT CK_Exame_resultado CHECK (resultado IN ('Pendente', 'Aprovado', 'Reprovado', 'Faltou'))
 );
 
--- só há um exame à espera de resultado por inscrição, categoria e tipo
+-- Um exame pendente por inscrição, categoria e tipo
 CREATE UNIQUE INDEX UX_Exame_pendente
     ON Exame (id_inscricao, id_categoria, tipo_exame)
     WHERE resultado = 'Pendente';
 
--- dia_semana: 1 = segunda-feira ... 7 = domingo
+-- dia_semana: 1 = segunda ... 7 = domingo
 CREATE TABLE Disponibilidade_Instrutor (
     id_instrutor  INT      NOT NULL,
     dia_semana    TINYINT  NOT NULL,
@@ -222,8 +220,7 @@ CREATE TABLE Agendamento_Aula (
         (tipo_aula = 'Pratica' AND id_veiculo IS NOT NULL))
 );
 
--- um instrutor e um veículo só têm uma aula marcada por dia e bloco;
--- as aulas canceladas ficam fora do índice, por isso libertam o bloco
+-- Uma aula marcada por instrutor/veículo, dia e bloco (canceladas não contam)
 CREATE UNIQUE INDEX UX_Agendamento_instrutor
     ON Agendamento_Aula (id_instrutor, data, id_bloco)
     WHERE estado = 'Marcado';
@@ -232,9 +229,7 @@ CREATE UNIQUE INDEX UX_Agendamento_veiculo
     ON Agendamento_Aula (id_veiculo, data, id_bloco)
     WHERE estado = 'Marcado' AND id_veiculo IS NOT NULL;
 
--- relação n para m (2 alunos de categoria A# podem ter uma aula ao mesmo tempo);
--- id_categoria repete a categoria da aula para as duas chaves estrangeiras garantirem
--- que o aluno está inscrito nessa categoria
+-- Alunos de cada aula (id_categoria garante que o aluno está inscrito nela)
 CREATE TABLE Agendamento_Inscricao (
     id_agendamento  INT  NOT NULL,
     id_inscricao    INT  NOT NULL,
@@ -244,7 +239,7 @@ CREATE TABLE Agendamento_Inscricao (
     CONSTRAINT FK_Agend_Insc_Inscricao FOREIGN KEY (id_inscricao, id_categoria) REFERENCES Inscricao_Categoria (id_inscricao, id_categoria)
 );
 
--- uma linha por aluno e por aula, criada só quando a aula acontece
+-- Presença por aluno e aula
 CREATE TABLE Aula_Realizada (
     id_agendamento  INT           NOT NULL,
     id_inscricao    INT           NOT NULL,
@@ -258,8 +253,7 @@ CREATE TABLE Aula_Realizada (
     CONSTRAINT CK_Aula_Realizada_nota CHECK (nota_instrutor BETWEEN 1 AND 5)
 );
 
--- quem fez o quê e quando: é a aplicação que escreve aqui, na mesma transação da operação;
--- não tem chave estrangeira para Utilizador porque também guarda as entradas recusadas
+-- Registo de operações (sem FK para Utilizador: guarda também entradas recusadas)
 CREATE TABLE Auditoria (
     id_auditoria  INT IDENTITY(1,1)  NOT NULL,
     data_hora     DATETIME           NOT NULL DEFAULT GETDATE(),

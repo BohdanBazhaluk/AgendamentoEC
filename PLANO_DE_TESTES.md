@@ -57,6 +57,8 @@ Regras acrescentadas por coerência com o modelo (não estavam nos requisitos):
 | Uma aula cancelada fica fechada | Uma aula cancelada não aceita alunos; Não se regista presença numa aula cancelada; Uma aula só se cancela uma vez |
 | Uma aula já realizada não se desfaz | Aula com presenças não pode ser cancelada nem perder esse aluno |
 
+> **Depois da passagem das regras para a base de dados:** onde a tabela acima diz «aplicação», a regra está agora numa stored procedure ou num trigger (ver «Onde está cada regra» no `README.md`). Os testes automáticos da secção 3 são os mesmos e continuam a passar: chamam os serviços, que chamam as stored procedures.
+
 ## 2. Testes à base de dados
 
 Ficheiro: `SQL/escola_conducao_testes.sql`.
@@ -100,6 +102,19 @@ Os testes novos estão no fim do ficheiro para os números dos agendamentos e do
 | 36 | segunda conta para a Joana | `UX_Utilizador_aluno` |
 | 37 | nome de utilizador repetido | `UQ_Utilizador_nome` |
 | 38 | perfil «Gerente» | `CK_Utilizador_aluno` |
+
+### Testes às funções, aos triggers e às stored procedures
+
+Ficheiro: `SQL/escola_conducao_testes_programacao.sql`. Corre-se no fim, depois de `ddl`, `dados`, `udf`, `triggers`, `sp` e, se quiserem, do `escola_conducao_testes.sql` (nunca antes deste, porque os números dos agendamentos mudavam).
+
+- Cada teste escreve uma linha `OK` ou `FALHOU`. Resultado esperado: 144 linhas `OK` e nenhuma `FALHOU`.
+- Os testes fixam o dia em terça-feira, 17/11/2026, às 8h, e o utilizador, pondo os valores no `SESSION_CONTEXT`.
+- Cada teste corre dentro de uma transação que é desfeita no fim: o script pode repetir-se e não deixa dados.
+- Testes U (funções), T (triggers: 50001, 50002, 50003), P/C/A (pagamentos), E/R/I (exames), M/J/RT/CA/D (aulas), PR (presenças), N/AE (inscrições), AL/AT (alunos), UA/EN (utilizadores), X/S (perfil Cliente e ligação sem sessão).
+- Cada stored procedure e cada trigger tem pelo menos um caso que passa e um que é recusado; nos recusados o teste confirma o número do erro.
+- As stored procedures que devolvem o número do registo novo mostram uma linha de resultados por chamada: é normal.
+
+O `SQL/escola_conducao_seguranca.sql` (opcional) traz no fim quatro testes (G1 a G4): com a role `app_escola` lê-se uma tabela, a escrita direta é recusada (erro 229), a mesma escrita passa pela stored procedure e as stored procedures auxiliares não podem ser chamadas.
 
 ## 3. Testes automáticos às regras da aplicação
 

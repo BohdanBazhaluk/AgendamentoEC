@@ -91,11 +91,12 @@ namespace EscolaConducao.Testes
                 Marta = NovoAlunoInscrito(bd, "Marta Pires", "255555555", PacoteBA1, "LA-2026-0006");
                 Sara = NovoAlunoInscrito(bd, "Sara Pinto", "266666666", PacoteCurto, "LA-2026-0007");
                 PedroCancelado = NovoAlunoInscrito(bd, "Pedro Maia", "277777777", PacoteB, "LA-2026-0008");
-                InscricaoDados.AlterarEstado(bd, PedroCancelado, "Cancelada");
+                bd.Executar("UPDATE Inscricao SET estado_inscricao = 'Cancelada' WHERE id_inscricao = @id",
+                    Ligacao.Parametro("@id", PedroCancelado));
 
-                int idFuncionario = UtilizadorDados.Inserir(bd, "funcionario", Perfil.Funcionario, null, Hash, Salt);
-                UtilizadorDados.Inserir(bd, "joana", Perfil.Cliente, AlunaJoana, Hash, Salt);
-                UtilizadorDados.Inserir(bd, "rui", Perfil.Cliente, AlunoRui, Hash, Salt);
+                int idFuncionario = NovoUtilizador(bd, "funcionario", Perfil.Funcionario, null);
+                NovoUtilizador(bd, "joana", Perfil.Cliente, AlunaJoana);
+                NovoUtilizador(bd, "rui", Perfil.Cliente, AlunoRui);
 
                 bd.Confirmar();
 
@@ -185,15 +186,47 @@ namespace EscolaConducao.Testes
 
         private static int NovoAluno(Ligacao bd, string nome, string nif, string email)
         {
-            return AlunoDados.Inserir(bd, nome, nif, email, null, new DateTime(2005, 3, 14));
+            return bd.Inserir(
+                "INSERT INTO Aluno (nome, nif, email, data_nascimento) VALUES (@nome, @nif, @email, @nascimento)",
+                Ligacao.Parametro("@nome", nome),
+                Ligacao.Parametro("@nif", nif),
+                Ligacao.Parametro("@email", email),
+                Ligacao.Parametro("@nascimento", new DateTime(2005, 3, 14)));
+        }
+
+        private static int NovoUtilizador(Ligacao bd, string nome, string perfil, int? idAluno)
+        {
+            return bd.Inserir(@"
+                INSERT INTO Utilizador (nome_utilizador, perfil, id_aluno, hash_password, salt)
+                VALUES (@nome, @perfil, @id_aluno, @hash, @salt)",
+                Ligacao.Parametro("@nome", nome),
+                Ligacao.Parametro("@perfil", perfil),
+                Ligacao.Parametro("@id_aluno", idAluno),
+                Ligacao.Parametro("@hash", Hash),
+                Ligacao.Parametro("@salt", Salt));
         }
 
         private static int NovaInscricao(Ligacao bd, int idAluno, int idPacote, string licenca,
             decimal valorPagamento, string estadoPagamento)
         {
-            int idInscricao = InscricaoDados.Inserir(bd, idAluno, idPacote, licenca, DataDasLicencas);
-            InscricaoDados.InserirCategoriasDoPacote(bd, idInscricao, idPacote);
-            PagamentoDados.Inserir(bd, idInscricao, valorPagamento, "MBWay", estadoPagamento);
+            int idInscricao = bd.Inserir(@"
+                INSERT INTO Inscricao (id_aluno, id_pacote, num_licenca_aprendizagem, data_licenca)
+                VALUES (@id_aluno, @id_pacote, @licenca, @data_licenca)",
+                Ligacao.Parametro("@id_aluno", idAluno),
+                Ligacao.Parametro("@id_pacote", idPacote),
+                Ligacao.Parametro("@licenca", licenca),
+                Ligacao.Parametro("@data_licenca", DataDasLicencas));
+            bd.Executar(@"
+                INSERT INTO Inscricao_Categoria (id_inscricao, id_categoria, id_pacote)
+                SELECT @id_inscricao, id_categoria, id_pacote FROM Pacote_Categoria WHERE id_pacote = @id_pacote",
+                Ligacao.Parametro("@id_inscricao", idInscricao),
+                Ligacao.Parametro("@id_pacote", idPacote));
+            bd.Executar(@"
+                INSERT INTO Pagamento (id_inscricao, valor, metodo_pagamento, estado_pagamento)
+                VALUES (@id_inscricao, @valor, 'MBWay', @estado)",
+                Ligacao.Parametro("@id_inscricao", idInscricao),
+                Ligacao.Parametro("@valor", valorPagamento),
+                Ligacao.Parametro("@estado", estadoPagamento));
             return idInscricao;
         }
 

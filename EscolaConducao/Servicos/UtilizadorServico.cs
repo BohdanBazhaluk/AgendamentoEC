@@ -20,11 +20,11 @@ namespace EscolaConducao.Servicos
                 Utilizador utilizador = Autenticar(bd, nomeUtilizador, palavraPasse ?? "");
                 if (utilizador == null)
                 {
-                    AuditoriaDados.Inserir(bd, nomeUtilizador, null, "Entrada recusada", "Utilizador", null, null);
+                    UtilizadorDados.RegistarEntrada(bd, nomeUtilizador, null);
                     throw new RegraNegocioException("Utilizador ou palavra-passe errados.");
                 }
 
-                AuditoriaDados.Inserir(bd, utilizador.Nome, utilizador.Perfil, "Entrar", "Utilizador", utilizador.Id, null);
+                UtilizadorDados.RegistarEntrada(bd, utilizador.Nome, utilizador.Id);
                 Sessao.Atual = utilizador;
             }
         }
@@ -44,13 +44,10 @@ namespace EscolaConducao.Servicos
             }
         }
 
+        // a palavra-passe nunca chega à base de dados (só o hash e o salt),
+        // por isso o tamanho mínimo é a única regra que fica deste lado
         public static void DefinirAcessoDoAluno(int idAluno, string nomeUtilizador, string palavraPasse)
         {
-            Sessao.ExigirFuncionario();
-
-            nomeUtilizador = Normalizar(nomeUtilizador);
-            if (nomeUtilizador == "")
-                throw new RegraNegocioException("Indique o nome de utilizador.");
             if ((palavraPasse ?? "").Length < TamanhoMinimoDaPalavraPasse)
                 throw new RegraNegocioException(
                     "A palavra-passe tem de ter pelo menos " + TamanhoMinimoDaPalavraPasse + " caracteres.");
@@ -60,19 +57,7 @@ namespace EscolaConducao.Servicos
 
             using (Ligacao bd = new Ligacao())
             {
-                bd.IniciarTransacao();
-
-                if (UtilizadorDados.ExisteNome(bd, nomeUtilizador, idAluno))
-                    throw new RegraNegocioException("Já existe um utilizador com esse nome.");
-
-                if (UtilizadorDados.NomeDoAluno(bd, idAluno) == null)
-                    UtilizadorDados.Inserir(bd, nomeUtilizador, Perfil.Cliente, idAluno, hash, salt);
-                else
-                    UtilizadorDados.AtualizarDoAluno(bd, idAluno, nomeUtilizador, hash, salt);
-
-                AuditoriaServico.Registar(bd, "Definir acesso do aluno", "Utilizador", idAluno, nomeUtilizador);
-
-                bd.Confirmar();
+                UtilizadorDados.DefinirAcessoDoAluno(bd, idAluno, Normalizar(nomeUtilizador), hash, salt);
             }
         }
 

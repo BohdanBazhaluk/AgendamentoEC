@@ -110,12 +110,9 @@
     </Compile>
     <Compile Include="Formularios\Tema.cs" />
     <Compile Include="Modelos\Agendamento.cs" />
-    <Compile Include="Modelos\Exame.cs" />
     <Compile Include="Modelos\Inscricao.cs" />
-    <Compile Include="Modelos\Pagamento.cs" />
     <Compile Include="Modelos\Utilizador.cs" />
     <Compile Include="Modelos\Valores.cs" />
-    <Compile Include="Modelos\Veiculo.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Servicos\AgendamentoServico.cs" />

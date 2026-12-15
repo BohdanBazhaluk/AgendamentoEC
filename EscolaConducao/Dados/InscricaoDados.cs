@@ -79,61 +79,24 @@ namespace EscolaConducao.Dados
             };
         }
 
-        public static bool TemCategoria(Ligacao bd, int idInscricao, int idCategoria)
+        public static int Inscrever(Ligacao bd, int idAluno, int idPacote, string numLicenca, DateTime dataLicenca,
+            decimal valorPagamento, string metodoPagamento, string estadoPagamento)
         {
-            return bd.Contar(@"
-                SELECT COUNT(*)
-                FROM Inscricao_Categoria
-                WHERE id_inscricao = @id_inscricao AND id_categoria = @id_categoria",
-                Ligacao.Parametro("@id_inscricao", idInscricao),
-                Ligacao.Parametro("@id_categoria", idCategoria)) > 0;
-        }
-
-        public static bool ExisteLicenca(Ligacao bd, string numLicenca)
-        {
-            return bd.Contar(
-                "SELECT COUNT(*) FROM Inscricao WHERE num_licenca_aprendizagem = @num_licenca",
-                Ligacao.Parametro("@num_licenca", numLicenca)) > 0;
-        }
-
-        public static bool TemAtivaNoPacote(Ligacao bd, int idAluno, int idPacote)
-        {
-            return bd.Contar(@"
-                SELECT COUNT(*)
-                FROM Inscricao
-                WHERE id_aluno = @id_aluno AND id_pacote = @id_pacote AND estado_inscricao = 'Ativa'",
-                Ligacao.Parametro("@id_aluno", idAluno),
-                Ligacao.Parametro("@id_pacote", idPacote)) > 0;
-        }
-
-        public static int Inserir(Ligacao bd, int idAluno, int idPacote, string numLicenca, DateTime dataLicenca)
-        {
-            return bd.Inserir(@"
-                INSERT INTO Inscricao (id_aluno, id_pacote, num_licenca_aprendizagem, data_licenca)
-                VALUES (@id_aluno, @id_pacote, @num_licenca, @data_licenca)",
+            return Convert.ToInt32(bd.ChamarSP("sp_Inscrever",
                 Ligacao.Parametro("@id_aluno", idAluno),
                 Ligacao.Parametro("@id_pacote", idPacote),
-                Ligacao.Parametro("@num_licenca", numLicenca),
-                Ligacao.Parametro("@data_licenca", dataLicenca));
-        }
-
-        public static int InserirCategoriasDoPacote(Ligacao bd, int idInscricao, int idPacote)
-        {
-            return bd.Executar(@"
-                INSERT INTO Inscricao_Categoria (id_inscricao, id_categoria, id_pacote)
-                SELECT @id_inscricao, id_categoria, id_pacote
-                FROM Pacote_Categoria
-                WHERE id_pacote = @id_pacote",
-                Ligacao.Parametro("@id_inscricao", idInscricao),
-                Ligacao.Parametro("@id_pacote", idPacote));
+                Ligacao.Parametro("@num_licenca_aprendizagem", numLicenca),
+                Ligacao.Parametro("@data_licenca", dataLicenca),
+                Ligacao.Parametro("@valor", valorPagamento),
+                Ligacao.Parametro("@metodo_pagamento", metodoPagamento),
+                Ligacao.Parametro("@estado_pagamento", estadoPagamento)));
         }
 
         public static void AlterarEstado(Ligacao bd, int idInscricao, string estado)
         {
-            bd.Executar(
-                "UPDATE Inscricao SET estado_inscricao = @estado WHERE id_inscricao = @id_inscricao",
-                Ligacao.Parametro("@estado", estado),
-                Ligacao.Parametro("@id_inscricao", idInscricao));
+            bd.ChamarSP("sp_AlterarEstadoInscricao",
+                Ligacao.Parametro("@id_inscricao", idInscricao),
+                Ligacao.Parametro("@estado_inscricao", estado));
         }
     }
 }

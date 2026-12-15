@@ -21,38 +21,21 @@ namespace EscolaConducao.Dados
                 Ligacao.Parametro("@id_aluno", idAluno)) as string;
         }
 
-        public static bool ExisteNome(Ligacao bd, string nomeUtilizador, int idAlunoAIgnorar)
+        public static void DefinirAcessoDoAluno(Ligacao bd, int idAluno, string nomeUtilizador, string hash, string salt)
         {
-            return bd.Contar(@"
-                SELECT COUNT(*)
-                FROM Utilizador
-                WHERE nome_utilizador = @nome AND (id_aluno IS NULL OR id_aluno <> @id_aluno)",
-                Ligacao.Parametro("@nome", nomeUtilizador),
-                Ligacao.Parametro("@id_aluno", idAlunoAIgnorar)) > 0;
-        }
-
-        public static int Inserir(Ligacao bd, string nomeUtilizador, string perfil, int? idAluno, string hash, string salt)
-        {
-            return bd.Inserir(@"
-                INSERT INTO Utilizador (nome_utilizador, perfil, id_aluno, hash_password, salt)
-                VALUES (@nome, @perfil, @id_aluno, @hash, @salt)",
-                Ligacao.Parametro("@nome", nomeUtilizador),
-                Ligacao.Parametro("@perfil", perfil),
+            bd.ChamarSP("sp_DefinirAcessoAluno",
                 Ligacao.Parametro("@id_aluno", idAluno),
-                Ligacao.Parametro("@hash", hash),
+                Ligacao.Parametro("@nome_utilizador", nomeUtilizador),
+                Ligacao.Parametro("@hash_password", hash),
                 Ligacao.Parametro("@salt", salt));
         }
 
-        public static void AtualizarDoAluno(Ligacao bd, int idAluno, string nomeUtilizador, string hash, string salt)
+        // idUtilizador a null = entrada recusada
+        public static void RegistarEntrada(Ligacao bd, string nomeUtilizador, int? idUtilizador)
         {
-            bd.Executar(@"
-                UPDATE Utilizador
-                SET nome_utilizador = @nome, hash_password = @hash, salt = @salt
-                WHERE id_aluno = @id_aluno",
-                Ligacao.Parametro("@nome", nomeUtilizador),
-                Ligacao.Parametro("@hash", hash),
-                Ligacao.Parametro("@salt", salt),
-                Ligacao.Parametro("@id_aluno", idAluno));
+            bd.ChamarSP("sp_RegistarEntrada",
+                Ligacao.Parametro("@nome_utilizador", nomeUtilizador),
+                Ligacao.Parametro("@id_utilizador", idUtilizador));
         }
     }
 }
